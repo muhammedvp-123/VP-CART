@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VP-CART | E-Commerce Platform</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --success: #16a34a;
+            --amazon-orange: #ff9900;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        /* Login Screen */
+        .login-container {
+            max-width: 420px;
+            margin: 50px auto 20px auto;
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border: 1px solid var(--border-color);
+        }
+
+        .login-container h2 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            text-align: center;
+            font-weight: 800;
+        }
+
+        .dev-credit {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 1.5rem;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            margin-bottom: 0.4rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group textarea, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            outline: none;
+            background-color: #fff;
+        }
+
+        .form-group input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover { background-color: var(--primary-hover); }
+
+        .btn-cancel {
+            background-color: var(--danger);
+            color: white;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-cancel:hover { background-color: var(--danger-hover); }
+
+        .btn-buy-now {
+            background-color: var(--amazon-orange);
+            color: #000;
+        }
+
+        .btn-buy-now:hover {
+            background-color: #e68a00;
+        }
+
+        .btn-back {
+            background-color: #475569;
+            width: auto;
+            padding: 0.5rem 1.25rem;
+        }
+
+        .btn-back:hover { background-color: #334155; }
+
+        /* Header Navigation & Search */
+        header {
+            background: #0f172a;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #ffffff;
+            cursor: pointer;
+            letter-spacing: -0.5px;
+            white-space: nowrap;
+        }
+
+        .logo span { color: var(--amazon-orange); }
+
+        .search-box-container {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 1rem;
+        }
+
+        .search-box-container input {
+            width: 100%;
+            padding: 0.6rem 1rem;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            outline: none;
+            font-size: 0.95rem;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            position: relative;
+        }
+
+        .cart-icon-btn {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            position: relative;
+            color: white;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -6px;
+            right: -10px;
+            background: var(--amazon-orange);
+            color: #000;
+            font-size: 0.75rem;
+            font-weight: 700;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dots-menu-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0 0.5rem;
+            color: white;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 45px;
+            background-color: var(--card-bg);
+            min-width: 200px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            z-index: 200;
+        }
+
+        .dropdown-content button {
+            width: 100%;
+            padding: 12px 16px;
+            text-align: left;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--bg-color);
+        }
+
+        .dropdown-content button:hover {
+            background-color: #f8fafc;
+        }
+
+        /* Customer Store Panel */
+        .shop-container {
+            max-width: 1280px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .category-bar {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            margin-bottom: 2rem;
+            padding-bottom: 0.5rem;
+        }
+
+        .category-btn {
+            padding: 0.6rem 1.25rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .category-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.08);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            background-color: #e2e8f0;
+        }
+
+        .product-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .product-category {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+        }
+
+        .price-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .final-price {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .original-price {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            text-decoration: line-through;
+        }
+
+        .discount-tag {
+            background-color: #dcfce7;
+            color: var(--success);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* Toast Notification */
+        #toast-notification {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: white;
+            padding: 0.8rem 1.8rem;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: 2px solid var(--amazon-orange);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            text-align: center;
+        }
+
+        #toast-notification.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Tabbed Admin Dashboard Layout */
+        #admin-screen {
+            background: var(--bg-color);
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            background: #0f172a;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--amazon-orange);
+        }
+
+        .admin-nav-tabs {
+            display: flex;
+            background: #1e293b;
+            padding: 0 2rem;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover { color: white; }
+
+        .tab-btn.active {
+            color: white;
+            border-bottom-color: var(--amazon-orange);
+            background: rgba(255, 153, 0, 0.05);
+        }
+
+        .admin-content-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .admin-tab-content {
+            display: none;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .admin-tab-content.active { display: block; }
+
+        .admin-tab-content h3 {
+            margin-bottom: 1.25rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Order Cards & Account Grid */
+        .order-card {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+            background: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-processing { background: #fef08a; color: #854d0e; }
+        .badge-ontheway { background: #bfdbfe; color: #1e40af; }
+        .badge-reached { background: #bbf7d0; color: #166534; }
+        .badge-cancelled { background: #fecaca; color: #991b1b; }
+
+        .cart-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .btn-remove {
+            background: none;
+            border: none;
+            color: var(--danger);
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 0.5rem;
+        }
+
+        .input-toggle-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .input-toggle-container label {
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .account-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 650px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.4rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.5rem;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th { background-color: var(--bg-color); }
+
+        .img-preview-thumb {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Product Details Modal Styling */
+        .product-modal-body {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .product-modal-image {
+            width: 250px;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .product-modal-info {
+            flex: 1;
+            min-width: 240px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-modal-actions {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SCREEN 1: LOGIN -->
+    <div id="login-screen" class="screen active">
+        <div class="login-container">
+            <h2>VP-<span>CART</span></h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem; text-align: center;">Sign in to start shopping</p>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Customer Name</label>
+                    <input type="text" id="username" required placeholder="Enter full name">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required placeholder="••••••••">
+                </div>
+                <div class="form-group">
+                    <label for="country">Select Country / Currency</label>
+                    <select id="country" required>
+                        <option value="USD|$">United States (USD - $)</option>
+                        <option value="INR|₹">India (INR - ₹)</option>
+                        <option value="EUR|€">European Union (EUR - €)</option>
+                        <option value="GBP|£">United Kingdom (GBP - £)</option>
+                        <option value="AED|AED ">United Arab Emirates (AED)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="place">Delivery City / Place</label>
+                    <input type="text" id="place" required placeholder="e.g. New York, Kerala, London">
+                </div>
+                <button type="submit" class="btn">Enter Store</button>
+            </form>
+            <div class="dev-credit">Developed by Muhammed Vp</div>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: CUSTOMER STORE PANEL -->
+    <div id="store-screen" class="screen">
+        <header>
+            <div class="logo" onclick="switchStoreView('products')">VP-<span>CART</span></div>
+            
+            <div class="search-box-container" id="header-search-container">
+                <input type="text" id="search-input" placeholder="Search for items, electronics, clothing..." oninput="handleSearch()">
+            </div>
+
+            <div class="nav-right">
+                <span id="user-display" style="font-weight: 600;"></span>
+                
+                <button class="cart-icon-btn" onclick="openModal('cart-modal')">
+                    🛒 <span class="cart-badge" id="cart-count">0</span>
+                </button>
+
+                <button class="dots-menu-btn" onclick="toggleDotsMenu()">&#8942;</button>
+                <div id="dots-dropdown" class="dropdown-content">
+                    <button onclick="switchStoreView('account')">Account & Purchases</button>
+                    <button onclick="promptAdminLogin()">Admin Dashboard</button>
+                    <button onclick="openModal('report-modal')">Report & Feedback</button>
+                    <button onclick="logout()" style="color: var(--danger);">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- View A: Products Catalog -->
+        <div id="products-view" class="shop-container">
+            <div class="category-bar">
+                <button class="category-btn active" onclick="filterCategory('all', this)">All Products</button>
+                <button class="category-btn" onclick="filterCategory('grocery', this)">Fruits & Vegetables</button>
+                <button class="category-btn" onclick="filterCategory('electronics', this)">Electronics</button>
+                <button class="category-btn" onclick="filterCategory('hardware', this)">Hardwares</button>
+                <button class="category-btn" onclick="filterCategory('clothing', this)">Clothes & Costumes</button>
+            </div>
+            <div class="product-grid" id="product-grid"></div>
+        </div>
+
+        <!-- View B: Account & Settings Panel -->
+        <div id="account-view" class="shop-container" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h2>Account Dashboard</h2>
+                    <p style="color: var(--text-muted);">Manage credentials, delivery address, purchased items, and feedback replies.</p>
+                </div>
+                <button class="btn btn-back" onclick="switchStoreView('products')">← Back to Shopping</button>
+            </div>
+            
+            <div class="account-grid">
+                <div class="order-card">
+                    <h3>Account Profile Settings</h3>
+                    <form id="update-account-form" style="margin-top: 1rem;">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" id="acc-username" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="text" id="acc-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Country / Currency</label>
+                            <select id="acc-country" required>
+                                <option value="USD|$">United States (USD - $)</option>
+                                <option value="INR|₹">India (INR - ₹)</option>
+                                <option value="EUR|€">European Union (EUR - €)</option>
+                                <option value="GBP|£">United Kingdom (GBP - £)</option>
+                                <option value="AED|AED ">United Arab Emirates (AED)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Delivery Place / City</label>
+                            <input type="text" id="acc-place" required>
+                        </div>
+                        <button type="submit" class="btn">Save Changes</button>
+                    </form>
+                </div>
+
+                <div class="order-card">
+                    <h3>Admin Feedback Responses</h3>
+                    <div id="customer-feedback-replies" style="margin-top: 1rem;"></div>
+                </div>
+            </div>
+
+            <h3 style="margin: 2rem 0 1rem 0;">Purchased Orders & Tracking</h3>
+            <div id="customer-orders-list"></div>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: TABBED ADMIN DASHBOARD -->
+    <div id="admin-screen" class="screen">
+        <div class="admin-header">
+            <div class="logo">VP-<span>CART</span> Admin Panel</div>
+            <button class="btn" style="width: auto; background: var(--danger);" onclick="exitAdminScreen()">Exit Dashboard</button>
+        </div>
+
+        <div class="admin-nav-tabs">
+            <button class="tab-btn active" onclick="switchAdminTab('all-items-tab', this)">All Items Catalog</button>
+            <button class="tab-btn" onclick="switchAdminTab('add-product-tab', this)">Add Product</button>
+            <button class="tab-btn" onclick="switchAdminTab('orders-tab', this)">Orders & Delivery</button>
+            <button class="tab-btn" onclick="switchAdminTab('customers-tab', this)">Customer Records</button>
+            <button class="tab-btn" onclick="switchAdminTab('feedback-tab', this)">Feedback & Replies</button>
+            <button class="tab-btn" onclick="switchAdminTab('security-tab', this)">Admin Password</button>
+        </div>
+
+        <div class="admin-content-container">
+            
+            <!-- Tab 1: All Items Catalog -->
+            <div id="all-items-tab" class="admin-tab-content active">
+                <h3>Manage Catalog Items (Edit Details & Update Images)</h3>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Discount (%)</th>
+                                <th>Change Image</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-all-items-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 2: Add Product -->
+            <div id="add-product-tab" class="admin-tab-content">
+                <h3>Add New Item to Shop Catalog</h3>
+                <form id="add-product-form">
+                    <div class="form-group">
+                        <label>Item Name</label>
+                        <input type="text" id="new-item-name" required placeholder="e.g. Premium Wireless Mouse">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Product Description / Details</label>
+                        <textarea id="new-item-desc" rows="2" required placeholder="Enter key features, specifications, or details..."></textarea>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem;">
+                        <div class="form-group" style="flex: 1;">
+                            <label>Category</label>
+                            <select id="new-item-category">
+                                <option value="grocery">Fruits & Vegetables</option>
+                                <option value="electronics">Electronics</option>
+                                <option value="hardware">Hardwares</option>
+                                <option value="clothing">Clothes & Costumes</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>Original Real Price</label>
+                            <input type="number" step="0.01" id="new-item-price" required placeholder="100.00">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>Discount (%)</label>
+                            <input type="number" step="1" min="0" max="99" id="new-item-discount" value="0" placeholder="10">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Image Source Type</label>
+                        <div class="input-toggle-container">
+                            <label><input type="radio" name="image-source" value="file" checked onclick="toggleImageInput('file')"> Upload Image File</label>
+                            <label><input type="radio" name="image-source" value="url" onclick="toggleImageInput('url')"> Image URL Link</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="file-input-group">
+                        <label>Select Image File</label>
+                        <input type="file" id="new-item-file" accept="image/*">
+                    </div>
+
+                    <div class="form-group" id="url-input-group" style="display: none;">
+                        <label>Image URL Link</label>
+                        <input type="url" id="new-item-image" placeholder="https://images.unsplash.com/...">
+                    </div>
+
+                    <button type="submit" class="btn" style="background-color: var(--success);">Publish Product</button>
+                </form>
+            </div>
+
+            <!-- Tab 3: Orders -->
+            <div id="orders-tab" class="admin-tab-content">
+                <h3>Customer Orders & Delivery Management</h3>
+                <div id="admin-orders-list"></div>
+            </div>
+
+            <!-- Tab 4: Customers -->
+            <div id="customers-tab" class="admin-tab-content">
+                <h3>Registered Customer Accounts</h3>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Customer Name</th>
+                                <th>Password</th>
+                                <th>Country</th>
+                                <th>Place</th>
+                                <th>Total Expenditure</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-customer-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 5: Feedback -->
+            <div id="feedback-tab" class="admin-tab-content">
+                <h3>Submitted Feedback & Admin Replies</h3>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Type</th>
+                                <th>Message</th>
+                                <th>Admin Reply</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-feedback-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 6: Admin Password -->
+            <div id="security-tab" class="admin-tab-content">
+                <h3>Update Admin System Password</h3>
+                <form id="change-admin-pass-form" style="max-width: 400px;">
+                    <div class="form-group">
+                        <label>Current Password</label>
+                        <input type="password" id="curr-admin-pass" required>
+                    </div>
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" id="new-admin-pass" required>
+                    </div>
+                    <button type="submit" class="btn">Update Password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: PRODUCT DETAILS (FEATURE: Interactive Item Details View) -->
+    <div id="product-detail-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('product-detail-modal')">&times;</button>
+            <h2 id="modal-product-title">Item Details</h2>
+            <div class="product-modal-body">
+                <img id="modal-product-image" class="product-modal-image" src="" alt="Product Image">
+                <div class="product-modal-info">
+                    <div>
+                        <div id="modal-product-category" class="product-category" style="margin-bottom: 0.5rem;">CATEGORY</div>
+                        <p id="modal-product-desc" style="color: var(--text-muted); line-height: 1.5; margin-bottom: 1rem;"></p>
+                        <div class="price-container" style="margin-bottom: 1rem;">
+                            <span id="modal-product-final-price" class="final-price"></span>
+                            <span id="modal-product-original-price" class="original-price"></span>
+                            <span id="modal-product-discount" class="discount-tag"></span>
+                        </div>
+                    </div>
+                    <div class="product-modal-actions">
+                        <button id="modal-add-btn" class="btn" style="flex:1;">Add to Cart</button>
+                        <button id="modal-buy-btn" class="btn btn-buy-now" style="flex:1;">Purchase Now</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CART -->
+    <div id="cart-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('cart-modal')">&times;</button>
+            <h2>Your Shopping Cart</h2>
+            <div id="cart-items" style="margin: 1rem 0;"></div>
+            <p><strong>Total: <span id="cart-symbol"></span><span id="cart-total">0.00</span></strong></p>
+            <button class="btn" style="margin-top: 1rem;" onclick="checkout()">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <!-- MODAL: REPORT -->
+    <div id="report-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('report-modal')">&times;</button>
+            <h2>Report & Feedback</h2>
+            <form id="feedback-form" style="margin-top: 1rem;">
+                <div class="form-group">
+                    <label>Report Type</label>
+                    <select id="feedback-type">
+                        <option value="Feedback">General Feedback</option>
+                        <option value="Issue Report">Bug/Issue Report</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Message</label>
+                    <textarea id="feedback-msg" rows="4" required placeholder="Describe your experience or problem..."></textarea>
+                </div>
+                <button type="submit" class="btn">Submit</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: EDIT IMAGE -->
+    <div id="edit-image-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('edit-image-modal')">&times;</button>
+            <h2>Change Item Image</h2>
+            <form id="edit-image-form" style="margin-top: 1rem;">
+                <input type="hidden" id="edit-image-product-id">
+                <div class="form-group">
+                    <label>Source Type</label>
+                    <select id="edit-image-type" onchange="toggleModalImageInputs()">
+                        <option value="url">URL Link</option>
+                        <option value="file">File Upload</option>
+                    </select>
+                </div>
+                <div class="form-group" id="edit-url-container">
+                    <label>New Image URL</label>
+                    <input type="url" id="edit-image-url" placeholder="https://images.unsplash.com/...">
+                </div>
+                <div class="form-group" id="edit-file-container" style="display:none;">
+                    <label>Upload New File</label>
+                    <input type="file" id="edit-image-file" accept="image/*">
+                </div>
+                <button type="submit" class="btn">Update Image</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-notification">Notification</div>
+
+    <script>
+        // System State with Updated Admin Password
+        let state = {
+            currentUser: null,
+            adminPassword: '123456', // Updated Admin Password
+            products: [
+                { id: 1, name: 'Fresh Apples', category: 'grocery', price: 3.50, discount: 10, image: 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6', desc: 'Crisp and sweet organic red apples picked fresh from orchards.' },
+                { id: 2, name: 'Wireless Headphones', category: 'electronics', price: 49.99, discount: 15, image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e', desc: 'High definition noise-canceling headphones with deep bass.' },
+                { id: 3, name: 'Steel Hammer', category: 'hardware', price: 12.00, discount: 0, image: 'https://images.unsplash.com/photo-1586864387967-d02ef85d93e8', desc: 'Durable heavy-duty steel hammer built for professional construction.' },
+                { id: 4, name: 'Cotton T-Shirt', category: 'clothing', price: 19.99, discount: 20, image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518', desc: 'Soft 100% organic cotton T-shirt designed for everyday comfort.' }
+            ],
+            cart: [],
+            orders: [],
+            feedback: [],
+            users: []
+        };
+
+        // UI Helpers
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        // Application Navigation
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = {
+                name: document.getElementById('username').value,
+                country: document.getElementById('country').value,
+                place: document.getElementById('place').value,
+                password: document.getElementById('password').value
+            };
+            state.currentUser = user;
+            if(!state.users.find(u => u.name === user.name)) {
+                state.users.push({...user, spent: 0});
+            }
+            document.getElementById('user-display').innerText = `Hello, ${user.name}`;
+            document.getElementById('login-screen').classList.remove('active');
+            document.getElementById('store-screen').classList.add('active');
+            renderProducts();
+        });
+
+        function logout() {
+            state.currentUser = null;
+            document.getElementById('store-screen').classList.remove('active');
+            document.getElementById('admin-screen').classList.remove('active');
+            document.getElementById('login-screen').classList.add('active');
+        }
+
+        function switchStoreView(view) {
+            document.getElementById('products-view').style.display = view === 'products' ? 'block' : 'none';
+            document.getElementById('account-view').style.display = view === 'account' ? 'block' : 'none';
+            if (view === 'account') renderCustomerOrders();
+        }
+
+        // Render Catalog Products
+        function renderProducts(items = state.products) {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = items.map(p => {
+                const finalPrice = (p.price * (1 - p.discount/100)).toFixed(2);
+                const currency = state.currentUser ? state.currentUser.country.split('|')[1] : '$';
+                return `
+                    <div class="product-card" onclick="openProductDetails(${p.id})">
+                        <img src="${p.image}" class="product-image" alt="${p.name}" onerror="this.src='https://via.placeholder.com/180'">
+                        <div class="product-category">${p.category}</div>
+                        <div class="product-title">${p.name}</div>
+                        <div class="price-container">
+                            <span class="final-price">${currency}${finalPrice}</span>
+                            ${p.discount > 0 ? `<span class="original-price">${currency}${p.price.toFixed(2)}</span><span class="discount-tag">${p.discount}% OFF</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // FEATURE: Product Details Modal with Options
+        function openProductDetails(id) {
+            const product = state.products.find(p => p.id === id);
+            if(!product) return;
+
+            const currency = state.currentUser ? state.currentUser.country.split('|')[1] : '$';
+            const finalPrice = (product.price * (1 - product.discount/100)).toFixed(2);
+
+            document.getElementById('modal-product-title').innerText = product.name;
+            document.getElementById('modal-product-image').src = product.image;
+            document.getElementById('modal-product-category').innerText = product.category;
+            document.getElementById('modal-product-desc').innerText = product.desc;
+            document.getElementById('modal-product-final-price').innerText = `${currency}${finalPrice}`;
+            
+            if(product.discount > 0) {
+                document.getElementById('modal-product-original-price').style.display = 'inline';
+                document.getElementById('modal-product-original-price').innerText = `${currency}${product.price.toFixed(2)}`;
+                document.getElementById('modal-product-discount').style.display = 'inline';
+                document.getElementById('modal-product-discount').innerText = `${product.discount}% OFF`;
+            } else {
+                document.getElementById('modal-product-original-price').style.display = 'none';
+                document.getElementById('modal-product-discount').style.display = 'none';
+            }
+
+            // Setup Options: Add to Cart and Purchase Now
+            document.getElementById('modal-add-btn').onclick = function() {
+                addToCart(product.id);
+                closeModal('product-detail-modal');
+            };
+
+            document.getElementById('modal-buy-btn').onclick = function() {
+                addToCart(product.id);
+                closeModal('product-detail-modal');
+                openModal('cart-modal');
+            };
+
+            openModal('product-detail-modal');
+        }
+
+        // Cart Actions
+        function addToCart(pId) {
+            const prod = state.products.find(p => p.id === pId);
+            const item = state.cart.find(c => c.id === pId);
+            if(item) item.qty++;
+            else state.cart.push({...prod, qty: 1});
+            updateCartUI();
+            showToast(`${prod.name} added to cart!`);
+        }
+
+        function updateCartUI() {
+            document.getElementById('cart-count').innerText = state.cart.reduce((a,c) => a + c.qty, 0);
+            const list = document.getElementById('cart-items');
+            const currency = state.currentUser ? state.currentUser.country.split('|')[1] : '$';
+            document.getElementById('cart-symbol').innerText = currency;
+
+            let total = 0;
+            list.innerHTML = state.cart.map(c => {
+                const price = (c.price * (1 - c.discount/100)) * c.qty;
+                total += price;
+                return `
+                    <div class="cart-item-row">
+                        <div>
+                            <strong>${c.name}</strong> (x${c.qty})
+                        </div>
+                        <div>
+                            ${currency}${price.toFixed(2)}
+                            <button class="btn-remove" onclick="removeFromCart(${c.id})">&times;</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('cart-total').innerText = total.toFixed(2);
+        }
+
+        function removeFromCart(id) {
+            state.cart = state.cart.filter(c => c.id !== id);
+            updateCartUI();
+        }
+
+        function checkout() {
+            if(state.cart.length === 0) return showToast('Cart is empty!');
+            const currency = state.currentUser.country.split('|')[1];
+            const total = state.cart.reduce((a,c) => a + ((c.price * (1 - c.discount/100)) * c.qty), 0);
+            const order = {
+                id: Date.now(),
+                user: state.currentUser.name,
+                items: [...state.cart],
+                total: total.toFixed(2),
+                currency: currency,
+                status: 'Processing',
+                date: new Date().toLocaleDateString()
+            };
+            state.orders.push(order);
+            state.cart = [];
+            updateCartUI();
+            closeModal('cart-modal');
+            showToast('Order placed successfully!');
+        }
+
+        function cancelOrder(orderId) {
+            const order = state.orders.find(o => o.id === orderId);
+            if(order) {
+                if(order.status === 'Reached') {
+                    return showToast('Delivered orders cannot be cancelled.');
+                }
+                order.status = 'Cancelled';
+                showToast('Order has been cancelled.');
+                renderCustomerOrders();
+                if(document.getElementById('admin-screen').classList.contains('active')) {
+                    renderAdminOrders();
+                }
+            }
+        }
+
+        function renderCustomerOrders() {
+            const container = document.getElementById('customer-orders-list');
+            const userOrders = state.orders.filter(o => o.user === state.currentUser.name);
+            
+            if(userOrders.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-muted);">No orders placed yet.</p>';
+                return;
+            }
+
+            container.innerHTML = userOrders.map(o => `
+                <div class="order-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.5rem;">
+                        <strong>Order #${o.id}</strong>
+                        <span class="badge badge-${o.status.toLowerCase().replace(/\s+/g, '')}">${o.status}</span>
+                    </div>
+                    <p style="font-size:0.85rem; color: var(--text-muted);">Date: ${o.date}</p>
+                    <div style="margin: 0.5rem 0;">
+                        ${o.items.map(i => `<div>- ${i.name} x${i.qty}</div>`).join('')}
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 0.8rem;">
+                        <strong>Total: ${o.currency}${o.total}</strong>
+                        ${(o.status === 'Processing' || o.status === 'On the Way') ? 
+                            `<button class="btn-cancel" onclick="cancelOrder(${o.id})">Cancel Order</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Admin Image Management
+        function openEditImageModal(prodId) {
+            document.getElementById('edit-image-product-id').value = prodId;
+            openModal('edit-image-modal');
+        }
+
+        function toggleModalImageInputs() {
+            const type = document.getElementById('edit-image-type').value;
+            document.getElementById('edit-url-container').style.display = type === 'url' ? 'block' : 'none';
+            document.getElementById('edit-file-container').style.display = type === 'file' ? 'block' : 'none';
+        }
+
+        document.getElementById('edit-image-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('edit-image-product-id').value);
+            const type = document.getElementById('edit-image-type').value;
+            const product = state.products.find(p => p.id === id);
+
+            if(!product) return;
+
+            if(type === 'url') {
+                const url = document.getElementById('edit-image-url').value;
+                if(url) {
+                    product.image = url;
+                    finishImageUpdate();
+                }
+            } else {
+                const fileInput = document.getElementById('edit-image-file');
+                if(fileInput.files && fileInput.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        product.image = evt.target.result;
+                        finishImageUpdate();
+                    };
+                    reader.readAsDataURL(fileInput.files[0]);
+                }
+            }
+        });
+
+        function finishImageUpdate() {
+            closeModal('edit-image-modal');
+            showToast('Product image updated successfully!');
+            renderAdminItems();
+            renderProducts();
+        }
+
+        function renderAdminItems() {
+            const table = document.getElementById('admin-all-items-table');
+            table.innerHTML = state.products.map(p => `
+                <tr>
+                    <td><img src="${p.image}" class="img-preview-thumb" onerror="this.src='https://via.placeholder.com/50'"></td>
+                    <td>${p.name}</td>
+                    <td>${p.category}</td>
+                    <td>$${p.price.toFixed(2)}</td>
+                    <td>${p.discount}%</td>
+                    <td>
+                        <button class="btn" style="padding:0.3rem 0.6rem; font-size:0.8rem;" onclick="openEditImageModal(${p.id})">Change Image</button>
+                    </td>
+                    <td>
+                        <button class="btn-cancel" onclick="deleteProduct(${p.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteProduct(id) {
+            state.products = state.products.filter(p => p.id !== id);
+            renderAdminItems();
+            renderProducts();
+            showToast('Item deleted from catalog.');
+        }
+
+        // Admin Security & Navigation
+        function promptAdminLogin() {
+            const pass = prompt('Enter Admin Password:');
+            if(pass === state.adminPassword) {
+                document.getElementById('store-screen').classList.remove('active');
+                document.getElementById('admin-screen').classList.add('active');
+                renderAdminItems();
+            } else if(pass !== null) {
+                alert('Invalid Admin Password');
+            }
+        }
+
+        function exitAdminScreen() {
+            document.getElementById('admin-screen').classList.remove('active');
+            document.getElementById('store-screen').classList.add('active');
+        }
+
+        function switchAdminTab(tabId, btn) {
+            document.querySelectorAll('.admin-tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+            
+            if(tabId === 'orders-tab') renderAdminOrders();
+            if(tabId === 'customers-tab') renderAdminCustomers();
+        }
+
+        function renderAdminOrders() {
+            const container = document.getElementById('admin-orders-list');
+            container.innerHTML = state.orders.map(o => `
+                <div class="order-card">
+                    <strong>Order #${o.id} - ${o.user}</strong>
+                    <div>Status: <strong>${o.status}</strong></div>
+                    <div style="margin-top: 0.5rem;">
+                        <button class="btn" style="width:auto; padding: 0.3rem 0.6rem;" onclick="updateOrderStatus(${o.id}, 'On the Way')">Set On The Way</button>
+                        <button class="btn" style="width:auto; padding: 0.3rem 0.6rem; background: var(--success);" onclick="updateOrderStatus(${o.id}, 'Reached')">Set Delivered</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateOrderStatus(id, status) {
+            const order = state.orders.find(o => o.id === id);
+            if(order) {
+                order.status = status;
+                renderAdminOrders();
+                showToast(`Order status updated to ${status}`);
+            }
+        }
+
+        function renderAdminCustomers() {
+            const table = document.getElementById('admin-customer-table');
+            table.innerHTML = state.users.map(u => `
+                <tr>
+                    <td>${u.name}</td>
+                    <td>${u.password}</td>
+                    <td>${u.country.split('|')[0]}</td>
+                    <td>${u.place}</td>
+                    <td>$0.00</td>
+                </tr>
+            `).join('');
+        }
+
+        function toggleImageInput(type) {
+            document.getElementById('file-input-group').style.display = type === 'file' ? 'block' : 'none';
+            document.getElementById('url-input-group').style.display = type === 'url' ? 'block' : 'none';
+        }
+
+        document.getElementById('add-product-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-item-name').value;
+            const desc = document.getElementById('new-item-desc').value;
+            const category = document.getElementById('new-item-category').value;
+            const price = parseFloat(document.getElementById('new-item-price').value);
+            const discount = parseFloat(document.getElementById('new-item-discount').value) || 0;
+            const imgType = document.querySelector('input[name="image-source"]:checked').value;
+
+            let image = 'https://via.placeholder.com/180';
+
+            const addProd = (imgSrc) => {
+                state.products.push({
+                    id: Date.now(),
+                    name, desc, category, price, discount, image: imgSrc
+                });
+                renderAdminItems();
+                renderProducts();
+                showToast('Product published successfully!');
+                e.target.reset();
+            };
+
+            if(imgType === 'url') {
+                image = document.getElementById('new-item-image').value || image;
+                addProd(image);
+            } else {
+                const fileInput = document.getElementById('new-item-file');
+                if(fileInput.files && fileInput.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = (evt) => addProd(evt.target.result);
+                    reader.readAsDataURL(fileInput.files[0]);
+                } else {
+                    addProd(image);
+                }
+            }
+        });
+
+        // Filter / Search
+        function filterCategory(cat, btn) {
+            document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if(cat === 'all') renderProducts(state.products);
+            else renderProducts(state.products.filter(p => p.category === cat));
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            renderProducts(state.products.filter(p => p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query)));
+        }
+
+        function toggleDotsMenu() {
+            const menu = document.getElementById('dots-dropdown');
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        }
+
+        window.onclick = function(e) {
+            if (!e.target.matches('.dots-menu-btn')) {
+                document.getElementById('dots-dropdown').style.display = 'none';
+            }
+        };
+    </script>
+</body>
+</html>
